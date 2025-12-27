@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grind Countdown</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0; /* Green text for zombie/grind vibe */
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #0f0;
+        }
+        #countdown {
+            font-size: 6rem;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 20px #0f0;
+        }
+        #mode {
+            font-size: 3.5rem;
+            margin-top: 40px;
+            text-shadow: 0 0 15px #0f0;
+        }
+    </style>
+</head>
+<body>
+    <h1>GRIND</h1>
+    <div id="countdown"></div>
+    <div id="mode"></div>
+
+    <script>
+        const countdownEl = document.getElementById('countdown');
+        const modeEl = document.getElementById('mode');
+
+        // Reference start: December 26, 2025
+        const startDate = new Date(2025, 11, 26); // Month 11 = December
+
+        function updateCountdown() {
+            const now = new Date();
+
+            // Calculate completed years since start
+            let completedYears = 0;
+            if (now >= startDate) {
+                const diffMs = now - startDate;
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                completedYears = Math.floor(diffDays / 365); // Good enough approximation; handles leaps naturally over time
+            }
+
+            // Determine mode: year 0 (first period): ZOMBIES, then alternate starting with MULTIPLAYER
+            let modeText = (completedYears % 2 === 0) ? 'ZOMBIES' : 'MULTIPLAYER';
+
+            // Next anniversary
+            const currentAnniversaryYear = 2025 + completedYears + 1;
+            let nextAnniversary = new Date(currentAnniversaryYear, 11, 26);
+
+            // If already past this year's Dec 26, move to next
+            if (now >= nextAnniversary) {
+                nextAnniversary.setFullYear(currentAnniversaryYear + 1);
+            }
+
+            const diff = nextAnniversary - now;
+
+            let days, hours, minutes, seconds;
+            if (diff <= 0) {
+                days = hours = minutes = seconds = 0;
+            } else {
+                days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            }
+
+            countdownEl.textContent = `${days.toString().padStart(3, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            modeEl.textContent = modeText;
+        }
+
+        // Update immediately and every second
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
